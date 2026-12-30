@@ -271,7 +271,7 @@ void audio_thread(const char* name) {
     cpu_set_t set = fastest_cores(n);
     const bool pin = n > 0 && n < (int)sysconf(_SC_NPROCESSORS_CONF);
     const bool ok = pin && sched_setaffinity(0, sizeof set, &set) == 0;
-    LOG("[perf] test build #1142-4: audio thread %d \"%s\" allowed cores %llX before; on the %d fastest cores: %s", gettid(), name,
+    LOG("[perf] test build #1142-5: audio thread %d \"%s\" allowed cores %llX before; on the %d fastest cores: %s", gettid(), name,
         mask, n, !pin ? "no choice" : ok ? "yes" : "refused");
 }
 

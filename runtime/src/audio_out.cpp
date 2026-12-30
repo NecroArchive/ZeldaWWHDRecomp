@@ -167,7 +167,7 @@ void SDLCALL render(void *, SDL_AudioStream *stream, int additional, int) {
     if (total != seen) ++times, seen = total;
     if (total != reported) {
         if (now - last_ms >= 1000) {
-            LOG("[audio] test build #1142-4: queue ran empty at %llu.%llu s: %llu ms of silence, %llu times since the last line",
+            LOG("[audio] test build #1142-5: queue ran empty at %llu.%llu s: %llu ms of silence, %llu times since the last line",
                 (unsigned long long)(now / 1000), (unsigned long long)(now / 100 % 10),
                 (unsigned long long)((total - reported) * 1000 / kRate), (unsigned long long)times);
             reported = total;
@@ -405,7 +405,7 @@ void init() {
             return;
         }
         LOG("[audio] SDL output started (48 kHz, %d channels)", g_channels.load());
-        LOG("[audio] test build #1142-4: %d ms queue, default device buffer", kTarget * 1000 / kRate);
+        LOG("[audio] test build #1142-5: %d ms queue, default device buffer", kTarget * 1000 / kRate);
 #endif
     });
 }

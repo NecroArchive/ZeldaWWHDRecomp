@@ -759,12 +759,19 @@ void frame_thread() {
             step_clock_done();
             continue;
         }
-        {   // test build #3 for #1142: the next frame only after the game's audio threads have done this one's work
-            static uint64_t waits = 0, late = 0;
-            ++waits;
-            if (!threads::audio_idle_wait(5000) && (++late <= 5 || late % 200 == 0))
-                LOG("[ax] test build #1142-4: the game's audio threads still busy after 5 ms (%llu of %llu frames)",
-                    (unsigned long long)late, (unsigned long long)waits);
+        {
+            // The game renders its audio on its own two threads, in 17.5 ms buffers that its final-mix callback plays;
+            // it replays old audio if the next buffer is not ready (on a Wii U those threads always run in time). A
+            // load spike that delays them, or this thread catching up after one, must not overtake them: wait. After a
+            // timeout (something else is wrong) run freely for a few frames (#1142).
+            static int skip = 0;
+            static uint64_t late = 0;
+            if (skip > 0) skip--;
+            else if (!threads::audio_mix_wait(30000)) {
+                skip = 10;
+                if (++late <= 5 || late % 200 == 0)
+                    LOG("[ax] test build #1142-5: audio not ready after 30 ms (%llu times)", (unsigned long long)late);
+            }
         }
         std::this_thread::sleep_until(next);
         auto now = std::chrono::steady_clock::now();
